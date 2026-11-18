@@ -36,7 +36,6 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Ogiltigt meddelande." }, { status: 400 });
   }
-
   const record = body as { subject?: unknown; fields?: unknown; company?: unknown };
   if (typeof record.company === "string" && record.company.trim()) {
     return NextResponse.json({ ok: true });
