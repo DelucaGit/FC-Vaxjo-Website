@@ -1,7 +1,9 @@
 /**
  * Club fixtures and results.
  * Currently stored locally; structured to match the payload from the future club app API.
- * A match is treated as completed ("efter matchen") as soon as homeScore and awayScore are set.
+ * A match counts as played ("efter matchen") once its kickoff time has passed in Swedish time,
+ * or as soon as homeScore and awayScore are set. A played match without scores is listed
+ * among the played matches with its result marked as not yet reported.
  */
 
 export type ClubMatch = {
@@ -211,7 +213,7 @@ export const matches: ClubMatch[] = [
     homeScore: 6,
     awayScore: 5,
   },
-  // P11 – kommande matcher
+  // P11 – Tipshallen 22 november 2026 (spelade, resultat ej inrapporterade)
   {
     id: "22112100",
     matchNumber: "22112100",
@@ -319,8 +321,30 @@ const MONTHS_SHORT = [
   "DEC",
 ] as const;
 
-export function isCompletedMatch(match: ClubMatch): boolean {
+export function hasMatchResult(match: ClubMatch): boolean {
   return typeof match.homeScore === "number" && typeof match.awayScore === "number";
+}
+
+const stockholmClock = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Stockholm",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Current time in Sweden as "YYYY-MM-DDTHH:MM", comparable with a match's date and time. */
+function stockholmNowKey(now: Date): string {
+  const parts = Object.fromEntries(
+    stockholmClock.formatToParts(now).map((part) => [part.type, part.value])
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+export function isCompletedMatch(match: ClubMatch, now: Date = new Date()): boolean {
+  return hasMatchResult(match) || `${match.date}T${match.time}` <= stockholmNowKey(now);
 }
 
 export function formatMatchDate(isoDate: string) {
@@ -347,12 +371,18 @@ function compareMatchDateTimeAsc(a: ClubMatch, b: ClubMatch): number {
   return keyA.localeCompare(keyB);
 }
 
-export function getUpcomingMatches(list: ClubMatch[] = matches): ClubMatch[] {
-  return list.filter((match) => !isCompletedMatch(match)).sort(compareMatchDateTimeAsc);
+export function getUpcomingMatches(
+  list: ClubMatch[] = matches,
+  now: Date = new Date()
+): ClubMatch[] {
+  return list.filter((match) => !isCompletedMatch(match, now)).sort(compareMatchDateTimeAsc);
 }
 
-export function getCompletedMatches(list: ClubMatch[] = matches): ClubMatch[] {
+export function getCompletedMatches(
+  list: ClubMatch[] = matches,
+  now: Date = new Date()
+): ClubMatch[] {
   return list
-    .filter((match) => isCompletedMatch(match))
+    .filter((match) => isCompletedMatch(match, now))
     .sort((a, b) => compareMatchDateTimeAsc(b, a));
 }

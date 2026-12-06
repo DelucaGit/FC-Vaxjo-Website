@@ -1,6 +1,6 @@
 import {
   formatMatchDate,
-  isCompletedMatch,
+  hasMatchResult,
   type ClubMatch,
 } from "@/data/matches";
 
@@ -37,9 +37,12 @@ function FlagIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
 export function MatchList({
   matches,
   emptyMessage = "Inga matcher att visa just nu.",
+  played = false,
 }: {
   matches: ClubMatch[];
   emptyMessage?: string;
+  /** The list holds matches that have already been played. */
+  played?: boolean;
 }) {
   if (matches.length === 0) {
     return (
@@ -52,7 +55,8 @@ export function MatchList({
   return (
     <ul className="divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
       {matches.map((match) => {
-        const completed = isCompletedMatch(match);
+        const hasResult = hasMatchResult(match);
+        const completed = played || hasResult;
         const dateInfo = formatMatchDate(match.date);
         const clubIsHome = isClubTeam(match.home);
         const clubIsAway = isClubTeam(match.away);
@@ -128,9 +132,16 @@ export function MatchList({
                 </div>
 
                 <div className="flex items-center justify-center">
-                  {completed ? (
+                  {hasResult ? (
                     <span className="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-crimson px-2 py-1 font-display text-lg tracking-wider text-white sm:text-xl">
                       {match.homeScore} – {match.awayScore}
+                    </span>
+                  ) : completed ? (
+                    <span
+                      className="inline-flex items-center justify-center rounded bg-stone-200/70 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-stone-500"
+                      title="Resultatet är inte inrapporterat än"
+                    >
+                      Spelad
                     </span>
                   ) : (
                     <span className="inline-flex items-center justify-center rounded bg-stone-200/70 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-stone-500">
