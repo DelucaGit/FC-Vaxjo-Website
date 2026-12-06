@@ -105,6 +105,7 @@ export function MatchTabs({
       >
         <MatchList
           matches={pageMatches}
+          played={activeTab === "completed"}
           emptyMessage={
             activeTab === "upcoming"
               ? "Inga kommande matcher är inlagda just nu."

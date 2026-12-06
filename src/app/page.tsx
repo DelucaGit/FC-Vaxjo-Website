@@ -9,6 +9,9 @@ import { formatMatchDate, getUpcomingMatches } from "@/data/matches";
 import { teams } from "@/data/teams";
 import { phoneHref, site } from "@/lib/site";
 
+// Re-render at most once an hour, so matches leave "upcoming" once their kickoff has passed.
+export const revalidate = 3600;
+
 export default function HomePage() {
   const upcomingMatches = getUpcomingMatches();
   const previewMatches = upcomingMatches.slice(0, 4);
@@ -166,7 +169,8 @@ export default function HomePage() {
               href="/matcher"
               className="shrink-0 rounded-md bg-crimson px-4 py-2.5 text-sm font-semibold uppercase tracking-wider text-white hover:bg-crimson-dark"
             >
-              Se alla matcher & resultat ({upcomingMatches.length})
+              Se alla matcher & resultat
+              {upcomingMatches.length > 0 ? ` (${upcomingMatches.length})` : ""}
             </Link>
           </div>
 

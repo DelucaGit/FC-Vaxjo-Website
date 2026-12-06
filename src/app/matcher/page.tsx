@@ -11,9 +11,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/matcher" },
 };
 
+// Re-render at most once an hour, so matches move to "played" once their kickoff has passed.
+export const revalidate = 3600;
+
 export default function MatchesPage() {
-  const upcoming = getUpcomingMatches();
-  const completed = getCompletedMatches();
+  const now = new Date();
+  const upcoming = getUpcomingMatches(undefined, now);
+  const completed = getCompletedMatches(undefined, now);
 
   return (
     <>
